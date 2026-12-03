@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài viết – Star Paper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/TrangChu.css">
+</head>
+<body data-page="article">
+<div class="progress" id="progress"></div>
+
+<header class="site-header">
+  <div class="topbar container">
+    <div class="lang" id="lang">
+      <button type="button" class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false">
+        <span id="langLabel">Tiếng Việt</span> <span aria-hidden="true">▾</span>
+      </button>
+      <div class="lang-menu" id="langMenu" hidden>
+        <p class="lang-head">Chọn ngôn ngữ</p>
+        <ul id="langList"></ul>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <form class="search-box" id="searchForm" role="search">
+        <input type="search" id="searchInput" placeholder="Tìm kiếm bài viết…" aria-label="Tìm kiếm">
+        <button type="submit" aria-label="Tìm kiếm">⌕</button>
+      </form>
+      <span id="searchCount" class="search-count"></span>
+      <button class="btn-icon" id="themeToggle" aria-label="Chuyển giao diện sáng/tối" title="Sáng / Tối">◐</button>
+      <button class="btn-login" id="openLogin">Đăng nhập</button>
+    </div>
+  </div>
+
+  <div class="masthead container">
+    <div class="date-block">
+      <span id="today">Hôm nay</span>
+      <a href="#" data-soon>Báo in hôm nay</a>
+    </div>
+    <h1 class="logo"><a href="TrangChu.html"><span class="star">★</span> Star Paper</a></h1>
+    <button class="btn-icon menu-btn" id="menuToggle" aria-label="Mở menu">☰</button>
+  </div>
+
+  <nav class="main-nav" id="mainNav" aria-label="Chuyên mục">
+    <ul class="container">
+      <li><a href="#" data-soon>Thời sự</a></li>
+      <li><a href="#" data-soon>Thế giới</a></li>
+      <li><a href="#" data-soon>Kinh doanh</a></li>
+      <li><a href="#" data-soon>Văn hóa</a></li>
+      <li><a href="#" data-soon>Đời sống</a></li>
+      <li><a href="#" data-soon>Ý kiến</a></li>
+      <li><a href="#" data-soon>Video</a></li>
+      <li><a href="#" data-soon>Giải trí</a></li>
+      <li><a href="#" data-soon>Trò chơi</a></li>
+      <li><a href="#" data-soon>Ẩm thực</a></li>
+      <li><a href="#" data-soon>Thể thao</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="container" id="articleRoot"></main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <p class="logo-sm"><span class="star">★</span> Star Paper</p>
+      <p>Tin tức mỗi ngày, trung thực và rõ ràng.</p>
+    </div>
+    <ul>
+      <li><strong>Chuyên mục</strong></li>
+      <li><a href="#" data-soon>Thời sự</a></li>
+      <li><a href="#" data-soon>Thế giới</a></li>
+      <li><a href="#" data-soon>Kinh doanh</a></li>
+    </ul>
+    <ul>
+      <li><strong>Về chúng tôi</strong></li>
+      <li><a href="#" data-soon>Giới thiệu</a></li>
+      <li><a href="#" data-soon>Liên hệ</a></li>
+      <li><a href="#" data-soon>Tuyển dụng</a></li>
+    </ul>
+  </div>
+  <p class="copy">© 2026 Star Paper. Bài tập môn Lập trình Web.</p>
+</footer>
+
+<div class="modal" id="loginModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <button class="modal-close" id="closeLogin" aria-label="Đóng">×</button>
+    <h2 id="loginTitle">Đăng nhập</h2>
+    <form id="loginForm" novalidate>
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="ban@example.com">
+      <small class="error" id="emailErr"></small>
+      <label for="password">Mật khẩu</label>
+      <input type="password" id="password" placeholder="Ít nhất 6 ký tự">
+      <small class="error" id="passErr"></small>
+      <button type="submit" class="btn-login wide">Đăng nhập</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../JS/DuLieu.js"></script>
+<script src="../JS/BaiViet.js"></script>
+<script src="../JS/TrangChu.js"></script>
+</body>
+</html>
