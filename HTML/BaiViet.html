@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Đọc bài viết trên Star Paper.">
   <title>Bài viết – Star Paper</title>
+  <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../CSS/TrangChu.css">
 </head>
@@ -38,7 +41,7 @@
       <span id="today">Hôm nay</span>
       <a href="#" data-soon>Báo in hôm nay</a>
     </div>
-    <h1 class="logo"><a href="TrangChu.html"><span class="star">★</span> Star Paper</a></h1>
+    <p class="logo"><a href="TrangChu.html"><span class="star">★</span> Star Paper</a></p>
     <button class="btn-icon menu-btn" id="menuToggle" aria-label="Mở menu">☰</button>
   </div>
 
@@ -62,24 +65,74 @@
 <main class="container" id="articleRoot"></main>
 
 <footer class="site-footer">
-  <div class="container footer-grid">
-    <div>
-      <p class="logo-sm"><span class="star">★</span> Star Paper</p>
-      <p>Tin tức mỗi ngày, trung thực và rõ ràng.</p>
+  <div class="container">
+
+    <section class="foot-photos" aria-labelledby="fpTitle">
+      <h2 class="foot-title" id="fpTitle">Ảnh trong tuần</h2>
+      <ul class="foot-photo-list">
+        <li><a href="BaiViet.html?id=bai-3"><div class="thumb art-3"><img src="https://images.pexels.com/photos/5220022/pexels-photo-5220022.jpeg?auto=compress&cs=tinysrgb&w=480" width="480" height="320" alt="" decoding="async" loading="lazy" onerror="this.style.display='none'"></div><span>Lễ hội đèn lồng trở lại phố cổ</span></a></li>
+        <li><a href="BaiViet.html?id=bai-17"><div class="thumb art-6"><img src="https://images.pexels.com/photos/37887598/pexels-photo-37887598/free-photo-of-stunning-rice-terraces-in-vietnam-at-twilight.jpeg?auto=compress&cs=tinysrgb&w=480" width="480" height="320" alt="" decoding="async" loading="lazy" onerror="this.style.display='none'"></div><span>Cung đường mùa đông miền Bắc</span></a></li>
+        <li><a href="BaiViet.html?id=bai-11"><div class="thumb art-8"><img src="https://picsum.photos/seed/starpaper-bai-11/480/320" width="480" height="320" alt="" decoding="async" loading="lazy" onerror="this.style.display='none'"></div><span>Nồi phở nóng ngày lạnh</span></a></li>
+        <li><a href="BaiViet.html?id=bai-40"><div class="thumb art-3"><img src="https://images.pexels.com/photos/3692063/pexels-photo-3692063.jpeg?auto=compress&cs=tinysrgb&w=480" width="480" height="320" alt="" decoding="async" loading="lazy" onerror="this.style.display='none'"></div><span>Làng gốm tìm hướng đi mới</span></a></li>
+      </ul>
+    </section>
+
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <p class="logo-sm"><span class="star">★</span> Star Paper</p>
+        <p class="foot-tagline">Tin tức mỗi ngày, trung thực và rõ ràng.</p>
+        <p>Star Paper đưa tin về thời sự, kinh tế, văn hóa và đời sống. Mọi thông tin đều được kiểm chứng trước khi đăng.</p>
+        <ul class="foot-social" aria-label="Theo dõi chúng tôi">
+          <li><a href="#" data-soon>Facebook</a></li>
+          <li><a href="#" data-soon>YouTube</a></li>
+          <li><a href="#" data-soon>Zalo</a></li>
+          <li><a href="#" data-soon>TikTok</a></li>
+        </ul>
+      </div>
+
+      <nav aria-label="Chuyên mục">
+        <h2 class="foot-title">Chuyên mục</h2>
+        <ul class="foot-links">
+          <li><a href="#" data-soon>Thời sự</a></li>
+          <li><a href="#" data-soon>Thế giới</a></li>
+          <li><a href="#" data-soon>Kinh doanh</a></li>
+          <li><a href="#" data-soon>Văn hóa</a></li>
+          <li><a href="#" data-soon>Đời sống</a></li>
+          <li><a href="#" data-soon>Thể thao</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Về Star Paper">
+        <h2 class="foot-title">Về Star Paper</h2>
+        <ul class="foot-links">
+          <li><a href="#" data-soon>Giới thiệu</a></li>
+          <li><a href="#" data-soon>Ban biên tập</a></li>
+          <li><a href="#" data-soon>Liên hệ</a></li>
+          <li><a href="#" data-soon>Quảng cáo</a></li>
+          <li><a href="#" data-soon>Tuyển dụng</a></li>
+          <li><a href="#" data-soon>Chính sách bảo mật</a></li>
+        </ul>
+      </nav>
+
+      <form class="newsletter" id="newsletterForm" novalidate>
+        <h2 class="foot-title">Nhận bản tin mỗi sáng</h2>
+        <p>Điểm tin nổi bật trong ngày, gửi vào hộp thư của bạn lúc 6:30.</p>
+        <div class="nl-row">
+          <input type="email" id="nlEmail" placeholder="Email của bạn" aria-label="Email của bạn">
+          <button type="submit" class="btn-login">Đăng ký</button>
+        </div>
+        <small class="error" id="nlErr"></small>
+      </form>
     </div>
-    <ul>
-      <li><strong>Chuyên mục</strong></li>
-      <li><a href="#" data-soon>Thời sự</a></li>
-      <li><a href="#" data-soon>Thế giới</a></li>
-      <li><a href="#" data-soon>Kinh doanh</a></li>
-    </ul>
-    <ul>
-      <li><strong>Về chúng tôi</strong></li>
-      <li><a href="#" data-soon>Giới thiệu</a></li>
-      <li><a href="#" data-soon>Liên hệ</a></li>
-      <li><a href="#" data-soon>Tuyển dụng</a></li>
-    </ul>
+
+    <address class="foot-contact">
+      <div><strong>Tòa soạn</strong><span>Số 1 phố Báo Chí, quận Hoàn Kiếm, Hà Nội</span></div>
+      <div><strong>Đường dây nóng</strong><a href="tel:+842438000000">(024) 3800 0000</a></div>
+      <div><strong>Email</strong><a href="mailto:toasoan@starpaper.example">toasoan@starpaper.example</a></div>
+      <div><strong>Giờ làm việc</strong><span>Thứ Hai – Thứ Sáu, 8:00 – 17:30</span></div>
+    </address>
   </div>
+
   <p class="copy">© 2026 Star Paper. Bài tập môn Lập trình Web.</p>
 </footer>
 
@@ -101,6 +154,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../JS/DuLieu.js"></script>
+<script src="../JS/AnhBai.js"></script>
+<script src="../JS/HinhAnh.js"></script>
 <script src="../JS/BaiViet.js"></script>
 <script src="../JS/TrangChu.js"></script>
 </body>

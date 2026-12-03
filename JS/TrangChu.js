@@ -3,69 +3,101 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  /* ---------- Bộ dịch giao diện (vi / en / fr / ru) ---------- */
+  /* ---------- Bộ dịch giao diện (chỉ vi / en) ---------- */
+  const SUPPORTED = ['vi', 'en'];
   let lCur = 'vi';
-  try { lCur = localStorage.getItem('lang') || 'vi'; } catch (e) {}
-  const ROWS = [ // [vi, en, fr, ru]
-    ['Thời sự','News','Actualités','Новости'],
-    ['Thế giới','World','Monde','Мир'],
-    ['Kinh doanh','Business','Économie','Бизнес'],
-    ['Văn hóa','Culture','Culture','Культура'],
-    ['Đời sống','Lifestyle','Société','Жизнь'],
-    ['Ý kiến','Opinion','Opinions','Мнения'],
-    ['Video','Video','Vidéo','Видео'],
-    ['Giải trí','Entertainment','Divertissement','Развлечения'],
-    ['Trò chơi','Games','Jeux','Игры'],
-    ['Ẩm thực','Food','Gastronomie','Кулинария'],
-    ['Thể thao','Sports','Sport','Спорт'],
-    ['Công nghệ','Technology','Technologie','Технологии'],
-    ['Sức khỏe','Health','Santé','Здоровье'],
-    ['Du lịch','Travel','Voyage','Путешествия'],
-    ['Giáo dục','Education','Éducation','Образование'],
-    ['Điều tra của Star Paper','Star Paper Investigation','Enquête de Star Paper','Расследование Star Paper'],
-    ['Tin mới','Latest news','Dernières infos','Последние новости'],
-    ['Đọc nhiều nhất','Most read','Les plus lus','Самое читаемое'],
-    ['Đăng nhập','Log in','Connexion','Войти'],
-    ['Báo in hôm nay','Today’s paper','Journal du jour','Сегодняшний номер'],
-    ['Chọn ngôn ngữ','Choose language','Choisir la langue','Выберите язык'],
-    ['Giới thiệu','About us','À propos','О нас'],
-    ['Liên hệ','Contact','Contact','Контакты'],
-    ['Tuyển dụng','Careers','Recrutement','Вакансии'],
-    ['Chuyên mục','Sections','Rubriques','Разделы'],
-    ['Về chúng tôi','About','Qui sommes-nous','О издании'],
-    ['Mật khẩu','Password','Mot de passe','Пароль'],
-    ['Tìm kiếm bài viết…','Search articles…','Rechercher des articles…','Поиск статей…'],
-    ['Không tìm thấy bài viết phù hợp.','No matching articles found.','Aucun article trouvé.','Подходящих статей не найдено.'],
-    ['Tin tức mỗi ngày, trung thực và rõ ràng.','Daily news, honest and clear.','L’actualité du jour, honnête et claire.','Ежедневные новости: честно и ясно.'],
-    ['© 2026 Star Paper. Bài tập môn Lập trình Web.','© 2026 Star Paper. Web programming course project.','© 2026 Star Paper. Projet du cours de programmation web.','© 2026 Star Paper. Учебный проект по веб-программированию.'],
-    ['Chức năng này đang được phát triển.','This feature is under development.','Cette fonctionnalité est en cours de développement.','Эта функция в разработке.'],
-    ['Đã bật giao diện tối','Dark mode on','Mode sombre activé','Тёмная тема включена'],
-    ['Đã bật giao diện sáng','Light mode on','Mode clair activé','Светлая тема включена'],
-    ['Vui lòng nhập email hợp lệ.','Please enter a valid email.','Veuillez saisir un e-mail valide.','Введите корректный email.'],
-    ['Mật khẩu cần ít nhất 6 ký tự.','Password must be at least 6 characters.','Le mot de passe doit contenir au moins 6 caractères.','Пароль должен содержать не менее 6 символов.'],
-    ['Trang chủ','Home','Accueil','Главная'],
-    ['Tin liên quan','Related stories','À lire aussi','Похожие материалы'],
-    ['Sao chép liên kết','Copy link','Copier le lien','Копировать ссылку'],
-    ['In bài','Print','Imprimer','Печать'],
-    ['Đã sao chép liên kết.','Link copied.','Lien copié.','Ссылка скопирована.'],
-    ['Không tìm thấy bài viết.','Article not found.','Article introuvable.','Статья не найдена.'],
-    ['Quay lại trang chủ','Back to home','Retour à l’accueil','На главную'],
-    ['Bởi','By','Par','Автор'],
-    ['Tin nóng','Breaking','À la une','Срочно'],
-    ['Điều tra','Investigation','Enquête','Расследование'],
-    ['Tin tức','News','Actualités','Новости'],
-    ['Dữ liệu hợp lệ. Chức năng đăng nhập sẽ làm ở bước sau.','Valid data. Login will be built in a later step.','Données valides. La connexion sera ajoutée plus tard.','Данные верны. Вход будет добавлен позже.']
+  try {
+    const saved = localStorage.getItem('lang');
+    if (SUPPORTED.includes(saved)) lCur = saved; // bỏ qua giá trị cũ như fr, ru...
+  } catch (e) {}
+
+  const ROWS = [ // [vi, en]
+    ['Thời sự','News'],
+    ['Thế giới','World'],
+    ['Kinh doanh','Business'],
+    ['Văn hóa','Culture'],
+    ['Đời sống','Lifestyle'],
+    ['Ý kiến','Opinion'],
+    ['Video','Video'],
+    ['Giải trí','Entertainment'],
+    ['Trò chơi','Games'],
+    ['Ẩm thực','Food'],
+    ['Thể thao','Sports'],
+    ['Công nghệ','Technology'],
+    ['Sức khỏe','Health'],
+    ['Du lịch','Travel'],
+    ['Giáo dục','Education'],
+    ['Điều tra của Star Paper','Star Paper Investigation'],
+    ['Tin mới','Latest news'],
+    ['Đọc nhiều nhất','Most read'],
+    ['Đăng nhập','Log in'],
+    ['Báo in hôm nay','Today’s paper'],
+    ['Chọn ngôn ngữ','Choose language'],
+    ['Giới thiệu','About us'],
+    ['Liên hệ','Contact'],
+    ['Tuyển dụng','Careers'],
+    ['Chuyên mục','Sections'],
+    ['Về chúng tôi','About'],
+    ['Mật khẩu','Password'],
+    ['Tìm kiếm bài viết…','Search articles…'],
+    ['Không tìm thấy bài viết phù hợp.','No matching articles found.'],
+    ['Tin tức mỗi ngày, trung thực và rõ ràng.','Daily news, honest and clear.'],
+    ['© 2026 Star Paper. Bài tập môn Lập trình Web.','© 2026 Star Paper. Web programming course project.'],
+    ['Chức năng này đang được phát triển.','This feature is under development.'],
+    ['Đã bật giao diện tối','Dark mode on'],
+    ['Đã bật giao diện sáng','Light mode on'],
+    ['Vui lòng nhập email hợp lệ.','Please enter a valid email.'],
+    ['Mật khẩu cần ít nhất 6 ký tự.','Password must be at least 6 characters.'],
+    ['Trang chủ','Home'],
+    ['Tin liên quan','Related stories'],
+    ['Sao chép liên kết','Copy link'],
+    ['In bài','Print'],
+    ['Đã sao chép liên kết.','Link copied.'],
+    ['Không tìm thấy bài viết.','Article not found.'],
+    ['Quay lại trang chủ','Back to home'],
+    ['Bởi','By'],
+    ['Tin nóng','Breaking'],
+    ['Điều tra','Investigation'],
+    ['Tin tức','News'],
+    ['Dữ liệu hợp lệ. Chức năng đăng nhập sẽ làm ở bước sau.','Valid data. Login will be built in a later step.'],
+    ['Ảnh trong tuần','Photos of the week'],
+    ['Lễ hội đèn lồng trở lại phố cổ','Lantern festival returns to the Old Quarter'],
+    ['Cung đường mùa đông miền Bắc','Winter routes across the North'],
+    ['Nồi phở nóng ngày lạnh','A hot bowl of phở on a cold day'],
+    ['Làng gốm tìm hướng đi mới','A pottery village finds a new path'],
+    ['Star Paper đưa tin về thời sự, kinh tế, văn hóa và đời sống. Mọi thông tin đều được kiểm chứng trước khi đăng.','Star Paper covers news, business, culture and daily life. Every story is fact-checked before publication.'],
+    ['Theo dõi chúng tôi','Follow us'],
+    ['Về Star Paper','About Star Paper'],
+    ['Ban biên tập','Editorial board'],
+    ['Quảng cáo','Advertising'],
+    ['Chính sách bảo mật','Privacy policy'],
+    ['Nhận bản tin mỗi sáng','Get the morning briefing'],
+    ['Điểm tin nổi bật trong ngày, gửi vào hộp thư của bạn lúc 6:30.','The day’s top stories, delivered to your inbox at 6:30 a.m.'],
+    ['Email của bạn','Your email'],
+    ['Đăng ký','Subscribe'],
+    ['Cảm ơn bạn đã đăng ký bản tin!','Thanks for subscribing!'],
+    ['Tòa soạn','Newsroom'],
+    ['Số 1 phố Báo Chí, quận Hoàn Kiếm, Hà Nội','No. 1 Bao Chi Street, Hoan Kiem District, Hanoi'],
+    ['Đường dây nóng','Hotline'],
+    ['Giờ làm việc','Office hours'],
+    ['Thứ Hai – Thứ Sáu, 8:00 – 17:30','Monday – Friday, 8:00 a.m. – 5:30 p.m.'],
+    ['Ít nhất 6 ký tự','At least 6 characters'],
+    ['ban@example.com','you@example.com']
   ];
-  const PHRASES = [['phút đọc','min read','min de lecture','мин. чтения'],['bình luận','comments','commentaires','комментариев'],['kết quả','results','résultats','результатов']];
-  const IDX = { en: 1, fr: 2, ru: 3 };
+  const PHRASES = [
+    ['phút đọc','min read'],
+    ['bình luận','comments'],
+    ['kết quả','results']
+  ];
+
   function tr(s) {
-    const k = IDX[lCur];
-    if (!k) return s;
+    if (lCur !== 'en') return s;
     const t = s.trim();
     const row = ROWS.find(r => r[0] === t);
-    if (row) return s.replace(t, row[k]);
-    return PHRASES.reduce((out, r) => out.split(r[0]).join(r[k]), s);
+    if (row) return s.replace(t, row[1]);
+    return PHRASES.reduce((out, r) => out.split(r[0]).join(r[1]), s);
   }
+
   const orig = new WeakMap();
   function translatePage() {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
@@ -77,13 +109,18 @@
       if (!orig.has(n)) orig.set(n, n.nodeValue);
       n.nodeValue = tr(orig.get(n));
     }
-    const si = $('#searchInput');
-    si.dataset.vi = si.dataset.vi || si.placeholder;
-    si.placeholder = tr(si.dataset.vi);
-    const loc = IDX[lCur] ? lCur : 'vi-VN';
+    $$('[placeholder]').forEach(el => {
+      el.dataset.vi = el.dataset.vi || el.getAttribute('placeholder');
+      el.placeholder = tr(el.dataset.vi);
+    });
+
+    const loc = lCur === 'en' ? 'en-US' : 'vi-VN';
     const ad = $('#artDate');
     if (ad) ad.textContent = new Date(+ad.dataset.ts).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
-    $('#today').textContent = new Date().toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
+    const todayOpts = lCur === 'en'
+      ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
+      : { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' };
+    $('#today').textContent = new Date().toLocaleDateString(loc, todayOpts);
   }
 
   /* ---------- Thông báo (toast) ---------- */
@@ -171,13 +208,10 @@
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0 && !isArticle) { input.value = q0; input.dispatchEvent(new Event('input')); }
 
-  /* ---------- Chọn ngôn ngữ ---------- */
+  /* ---------- Chọn ngôn ngữ (Tiếng Việt / English) ---------- */
   const languages = [
-    { code: 'vi', name: 'Tiếng Việt' }, { code: 'en', name: 'English' },
-    { code: 'zh', name: '中文' }, { code: 'ja', name: '日本語' },
-    { code: 'ko', name: '한국어' }, { code: 'fr', name: 'Français' },
-    { code: 'es', name: 'Español' }, { code: 'de', name: 'Deutsch' },
-    { code: 'ru', name: 'Русский' }
+    { code: 'vi', name: 'Tiếng Việt' },
+    { code: 'en', name: 'English' }
   ];
   const lBtn = $('#langBtn'), lMenu = $('#langMenu'), lList = $('#langList');
   function renderLang() {
@@ -198,7 +232,7 @@
       try { localStorage.setItem('lang', l.code); } catch (e) {}
       renderLang();
       toggleLang(false);
-      showToast(IDX[l.code] || l.code === 'vi' ? l.name : 'Đã chọn ' + l.name + ' (bản dịch đang được phát triển)');
+      showToast(l.name);
     });
     li.appendChild(b);
     lList.appendChild(li);
@@ -235,4 +269,18 @@
       showToast('Dữ liệu hợp lệ. Chức năng đăng nhập sẽ làm ở bước sau.');
     }
   });
+  /* ---------- Đăng ký bản tin ở chân trang ---------- */
+  const nlForm = $('#newsletterForm');
+  if (nlForm) {
+    nlForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const v = $('#nlEmail').value.trim();
+      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      $('#nlErr').textContent = ok ? '' : tr('Vui lòng nhập email hợp lệ.');
+      if (ok) {
+        nlForm.reset();
+        showToast('Cảm ơn bạn đã đăng ký bản tin!');
+      }
+    });
+  }
 })();
