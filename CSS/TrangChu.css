@@ -272,3 +272,31 @@ p{color:var(--ink-2);font-size:.97rem;margin-top:.45rem}
 .mini .thumb{aspect-ratio:3/2;margin-bottom:.55rem}
 .lead-list li:hover .lead-thumb,.most-read li:hover .mr-thumb,.mini:hover .thumb{filter:grayscale(0)}
 @media (max-width:900px){.lead-list li:first-child{grid-template-columns:minmax(0,1fr) 6.5rem}}
+
+/* ===== Mega menu (xổ xuống khi rê vào chuyên mục) ===== */
+.main-nav li.is-open > a::after{transform:scaleX(1)}
+.main-nav li.is-open > a{color:var(--ink)}
+.mega{position:absolute;left:0;right:0;top:100%;background:var(--paper);border-bottom:3px solid var(--ink);box-shadow:0 14px 28px rgba(0,0,0,.22);animation:megaIn .18s ease-out}
+.mega[hidden]{display:none}
+@keyframes megaIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.mega-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:2rem;padding:1.6rem 0 1.8rem}
+.mega-left{padding-right:1.8rem;border-right:1px solid var(--hair)}
+.mega-title{font-family:var(--display);font-weight:900;font-size:1.7rem;color:var(--ink);margin:0 0 1.1rem}
+.mega-subs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.2rem 1.2rem}
+.main-nav .mega-subs a{padding:.5rem 0;font-size:.95rem;font-weight:600;color:var(--ink-2)}
+.main-nav .mega-subs a::after{display:none}
+.main-nav .mega-subs a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.mega-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem}
+.main-nav .mega-card{padding:0;font-weight:400}
+.main-nav .mega-card::after{display:none}
+.mega-card .thumb{aspect-ratio:3/2;margin-bottom:.6rem}
+.mega-card h3{font-size:1rem;line-height:1.3}
+.mega-card:hover h3{text-decoration:underline;text-underline-offset:3px}
+.mega-card:hover .thumb{filter:grayscale(0)}
+@media (max-width:900px){
+  .mega-inner{grid-template-columns:minmax(0,1fr)}
+  .mega-left{border:0;padding:0}
+  .mega-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mega-card:nth-child(3){display:none}
+}
+@media (max-width:600px){.mega{display:none!important}}
