@@ -281,7 +281,7 @@ p{color:var(--ink-2);font-size:.97rem;margin-top:.45rem}
 @keyframes megaIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .mega-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:2rem;padding:1.6rem 0 1.8rem}
 .mega-left{padding-right:1.8rem;border-right:1px solid var(--hair)}
-.mega-title{font-family:var(--display);font-weight:900;font-size:1.7rem;color:var(--ink);margin:0 0 1.1rem}
+.main-nav .mega-subs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-content:start;gap:.2rem 1.2rem;align-content:start}
 .mega-subs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.2rem 1.2rem}
 .main-nav .mega-subs a{padding:.5rem 0;font-size:.95rem;font-weight:600;color:var(--ink-2)}
 .main-nav .mega-subs a::after{display:none}

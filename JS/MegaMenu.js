@@ -73,11 +73,10 @@
   mega.className = 'mega';
   mega.hidden = true;
   mega.innerHTML = `<div class="container mega-inner">
-    <div class="mega-left"><p class="mega-title"></p><ul class="mega-subs"></ul></div>
+    <div class="mega-left"><ul class="mega-subs"></ul></div>
     <div class="mega-cards"></div></div>`;
   nav.appendChild(mega);
 
-  const titleEl = mega.querySelector('.mega-title');
   const subsEl = mega.querySelector('.mega-subs');
   const cardsEl = mega.querySelector('.mega-cards');
   let activeLi = null;
@@ -90,7 +89,6 @@
     if (activeLi) activeLi.classList.remove('is-open');
     activeLi = li;
     li.classList.add('is-open');
-    titleEl.textContent = li.querySelector('a').textContent;
     subsEl.innerHTML = data.subs.map(s => `<li><a href="#" data-soon>${s}</a></li>`).join('');
     cardsEl.innerHTML = data.posts.map(([id, t]) => `
       <a class="mega-card" href="BaiViet.html?id=${id}">
