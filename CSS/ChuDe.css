@@ -1,0 +1,26 @@
+/* ===== Trang chủ đề ===== */
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.4rem 0 1.6rem}
+.chips a{border:1px solid var(--ink);padding:.3rem .9rem;font-size:.85rem;font-weight:600;transition:background .2s,color .2s}
+.chips a:hover,.chips a.on{background:var(--ink);color:var(--paper)}
+
+.topic-list .block h3{font-size:1.4rem}
+.topic-list .block:last-child{border-bottom:0}
+.topic-list .block:hover .thumb{filter:grayscale(0) contrast(1.02)}
+
+.topic-more{margin-top:calc(var(--gap) * 1.25);padding-top:1rem;border-top:3px double var(--rule)}
+.topic-more.topic-first{margin-top:0;padding-top:0;border-top:0}
+
+/* Lưới thẻ chủ đề */
+.topic-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem}
+.topic-card{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.9rem;align-items:start;padding:.8rem;border:1px solid var(--hair);transition:border-color .2s,background .2s}
+.topic-card:hover{border-color:var(--ink);background:var(--paper-2)}
+.topic-card .thumb{aspect-ratio:1}
+.topic-card h3{font-size:1.1rem}
+.topic-card p{font-size:.85rem;margin-top:.25rem}
+.topic-card:hover h3{text-decoration:underline;text-underline-offset:3px}
+.topic-card:hover .thumb{filter:grayscale(0)}
+
+@media (max-width:600px){
+  .topic-cards{grid-template-columns:minmax(0,1fr)}
+  .topic-card{grid-template-columns:5.5rem minmax(0,1fr)}
+}

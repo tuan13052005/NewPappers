@@ -69,6 +69,15 @@
   const items = [...nav.querySelectorAll('li')];
   items.forEach(li => { li.dataset.key = li.textContent.trim(); });
 
+  /* MỚI (a): mục chính trỏ tới trang chuyên mục, bỏ data-soon */
+  items.forEach(li => {
+    const a = li.querySelector('a');
+    if (MENU[li.dataset.key]) {
+      a.href = 'ChuDe.html?m=' + encodeURIComponent(li.dataset.key);
+      a.removeAttribute('data-soon');
+    }
+  });
+
   const mega = document.createElement('div');
   mega.className = 'mega';
   mega.hidden = true;
@@ -89,7 +98,10 @@
     if (activeLi) activeLi.classList.remove('is-open');
     activeLi = li;
     li.classList.add('is-open');
-    subsEl.innerHTML = data.subs.map(s => `<li><a href="#" data-soon>${s}</a></li>`).join('');
+    /* MỚI (b): mỗi mục nhỏ là một link tới trang chủ đề */
+    subsEl.innerHTML = data.subs.map(s =>
+      `<li><a href="ChuDe.html?m=${encodeURIComponent(li.dataset.key)}&s=${encodeURIComponent(s)}">${s}</a></li>`
+    ).join('');
     cardsEl.innerHTML = data.posts.map(([id, t]) => `
       <a class="mega-card" href="BaiViet.html?id=${id}">
         <div class="thumb art-${(parseInt(id.slice(4), 10) % 8) + 1}">
@@ -114,7 +126,7 @@
   document.addEventListener('click', e => { if (!nav.contains(e.target)) close(); });
   window.addEventListener('resize', () => { if (!desktop()) close(); });
 
-  /* Mục nhỏ chưa có trang: hiện thông báo như các liên kết khác */
+  /* Mục nhỏ nào còn data-soon thì chỉ hiện thông báo (hiện không còn mục nào) */
   subsEl.addEventListener('click', e => {
     const a = e.target.closest('a[data-soon]');
     if (!a) return;
