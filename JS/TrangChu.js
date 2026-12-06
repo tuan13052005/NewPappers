@@ -82,7 +82,20 @@
     ['Giờ làm việc','Office hours'],
     ['Thứ Hai – Thứ Sáu, 8:00 – 17:30','Monday – Friday, 8:00 a.m. – 5:30 p.m.'],
     ['Ít nhất 6 ký tự','At least 6 characters'],
-    ['ban@example.com','you@example.com']
+    ['ban@example.com','you@example.com'],
+    ['Bảng điều khiển','Dashboard'],
+    ['Đăng nhập thành công.','Logged in successfully.'],
+    ['Đăng ký tài khoản','Sign up'],
+    ['Họ và tên','Full name'],
+    ['Nhập lại mật khẩu','Confirm password'],
+    ['Chưa có tài khoản?','No account yet?'],
+    ['Đã có tài khoản?','Already have an account?'],
+    ['Vui lòng nhập họ và tên.','Please enter your full name.'],
+    ['Mật khẩu nhập lại không khớp.','Passwords do not match.'],
+    ['Email hoặc mật khẩu không đúng.','Incorrect email or password.'],
+    ['Email này đã được đăng ký.','This email is already registered.'],
+    ['Không thể lưu tài khoản.','Could not save the account.'],
+    ['Thiếu file JS/TaiKhoan.js','Missing JS/TaiKhoan.js']
   ];
   const PHRASES = [
     ['phút đọc','min read'],
@@ -121,6 +134,8 @@
       ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
       : { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' };
     $('#today').textContent = new Date().toLocaleDateString(loc, todayOpts);
+
+    renderAuth(); // cập nhật nhãn icon người dùng theo ngôn ngữ
   }
 
   /* ---------- Thông báo (toast) ---------- */
@@ -208,6 +223,46 @@
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0 && !isArticle) { input.value = q0; input.dispatchEvent(new Event('input')); }
 
+  /* ---------- Trạng thái đăng nhập (dữ liệu tài khoản nằm ở JS/TaiKhoan.js) ---------- */
+  const NO_AUTH = { error: 'Thiếu file JS/TaiKhoan.js' };
+  if (!window.Auth) console.error('Chưa nạp JS/TaiKhoan.js: hãy thêm <script src="../JS/TaiKhoan.js"></script> trước TrangChu.js');
+  const Auth = window.Auth || {
+    EMAIL_RE: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    current: () => null,
+    login: () => ({ ok: false, ...NO_AUTH }),
+    register: () => ({ ok: false, ...NO_AUTH })
+  };
+  const loginBtn = $('#openLogin');
+
+  /* Nút "Đăng ký tài khoản" đặt cạnh nút Đăng nhập */
+  const regBtn = document.createElement('button');
+  regBtn.type = 'button';
+  regBtn.id = 'openRegister';
+  regBtn.className = 'btn-login btn-ghost';
+  regBtn.textContent = 'Đăng ký tài khoản';
+  loginBtn.before(regBtn);
+
+  function renderAuth() {
+    const user = Auth.current();
+    let icon = $('#userIcon');
+    loginBtn.hidden = regBtn.hidden = !!user; // đã đăng nhập: ẩn cả hai nút
+    if (user) {
+      if (!icon) {                            // thay bằng icon → dashboard
+        icon = document.createElement('a');
+        icon.id = 'userIcon';
+        icon.className = 'btn-icon user-icon';
+        icon.href = 'Dashboard.html';
+        icon.textContent = '👤';
+        regBtn.before(icon);
+      }
+      icon.title = user.name || user.email;
+      icon.setAttribute('aria-label', tr('Bảng điều khiển') + ' – ' + user.email);
+    } else if (icon) {
+      icon.remove();
+    }
+  }
+  window.addEventListener('storage', renderAuth); // đồng bộ giữa các tab
+
   /* ---------- Chọn ngôn ngữ (Tiếng Việt / English) ---------- */
   const languages = [
     { code: 'vi', name: 'Tiếng Việt' },
@@ -244,31 +299,103 @@
   lBtn.addEventListener('click', () => toggleLang(lMenu.hidden));
   document.addEventListener('click', e => { if (!$('#lang').contains(e.target)) toggleLang(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleLang(false); });
-  renderLang();
+  renderLang(); // gọi translatePage() → renderAuth() nên icon cũng được dựng ở lần tải đầu
 
-  /* ---------- Đăng nhập: hộp thoại + kiểm tra dữ liệu biểu mẫu ---------- */
+  /* ---------- Đăng nhập / Đăng ký: hộp thoại + kiểm tra biểu mẫu ---------- */
   const modal = $('#loginModal'), form = $('#loginForm');
-  const open = () => { modal.hidden = false; $('#email').focus(); };
-  const close = () => { modal.hidden = true; };
-  $('#openLogin').addEventListener('click', open);
-  $('#closeLogin').addEventListener('click', close);
-  modal.addEventListener('click', e => { if (e.target === modal) close(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  const goDashboard = () => { location.href = 'Dashboard.html'; };
 
+  /* Đường dẫn chuyển sang đăng ký ở cuối hộp thoại đăng nhập */
+  const loginSwitch = document.createElement('p');
+  loginSwitch.className = 'modal-switch';
+  loginSwitch.innerHTML = 'Chưa có tài khoản? <a href="#" id="toRegister">Đăng ký tài khoản</a>';
+  modal.querySelector('.modal-box').appendChild(loginSwitch);
+
+  /* Hộp thoại đăng ký (tạo bằng JS để không phải sửa HTML của từng trang) */
+  document.body.insertAdjacentHTML('beforeend', `
+    <div class="modal" id="registerModal" hidden>
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="regTitle">
+        <button type="button" class="modal-close" id="closeRegister" aria-label="Đóng">×</button>
+        <h2 id="regTitle">Đăng ký tài khoản</h2>
+        <form id="registerForm" novalidate>
+          <label for="regName">Họ và tên</label>
+          <input type="text" id="regName" autocomplete="name">
+          <small class="error" id="regNameErr"></small>
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" placeholder="ban@example.com" autocomplete="email">
+          <small class="error" id="regEmailErr"></small>
+          <label for="regPass">Mật khẩu</label>
+          <input type="password" id="regPass" placeholder="Ít nhất 6 ký tự" autocomplete="new-password">
+          <small class="error" id="regPassErr"></small>
+          <label for="regPass2">Nhập lại mật khẩu</label>
+          <input type="password" id="regPass2" autocomplete="new-password">
+          <small class="error" id="regPass2Err"></small>
+          <button type="submit" class="btn-login wide">Đăng ký tài khoản</button>
+        </form>
+        <p class="modal-switch">Đã có tài khoản? <a href="#" id="toLogin">Đăng nhập</a></p>
+      </div>
+    </div>`);
+  const regModal = $('#registerModal'), regForm = $('#registerForm');
+  translatePage(); // dịch luôn phần vừa tạo bằng JS (khi đang ở English)
+
+  const openModal = m => { m.hidden = false; m.querySelector('input').focus(); };
+  const closeModal = m => { m.hidden = true; };
+
+  loginBtn.addEventListener('click', () => openModal(modal));
+  regBtn.addEventListener('click', () => openModal(regModal));
+  $('#closeLogin').addEventListener('click', () => closeModal(modal));
+  $('#closeRegister').addEventListener('click', () => closeModal(regModal));
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(modal); });
+  regModal.addEventListener('click', e => { if (e.target === regModal) closeModal(regModal); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeModal(modal); closeModal(regModal); }
+  });
+  $('#toRegister').addEventListener('click', e => { e.preventDefault(); closeModal(modal); openModal(regModal); });
+  $('#toLogin').addEventListener('click', e => { e.preventDefault(); closeModal(regModal); openModal(modal); });
+
+  /* Đăng nhập → chuyển sang dashboard */
   form.addEventListener('submit', e => {
     e.preventDefault();
     const email = $('#email').value.trim();
     const pass = $('#password').value;
-    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const emailOk = Auth.EMAIL_RE.test(email);
     const passOk = pass.length >= 6;
     $('#emailErr').textContent = emailOk ? '' : tr('Vui lòng nhập email hợp lệ.');
     $('#passErr').textContent = passOk ? '' : tr('Mật khẩu cần ít nhất 6 ký tự.');
-    if (emailOk && passOk) {
-      form.reset();
-      close();
-      showToast('Dữ liệu hợp lệ. Chức năng đăng nhập sẽ làm ở bước sau.');
-    }
+    if (!emailOk || !passOk) return;
+    const r = Auth.login(email, pass);
+    if (!r.ok) { $('#passErr').textContent = tr(r.error); return; }
+    form.reset();
+    closeModal(modal);
+    renderAuth();
+    goDashboard();
   });
+
+  /* Đăng ký → tự đăng nhập rồi chuyển sang dashboard */
+  regForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#regName').value.trim();
+    const email = $('#regEmail').value.trim();
+    const pass = $('#regPass').value;
+    const pass2 = $('#regPass2').value;
+    const nameOk = name.length >= 2;
+    const emailOk = Auth.EMAIL_RE.test(email);
+    const passOk = pass.length >= 6;
+    const matchOk = pass === pass2;
+    $('#regNameErr').textContent = nameOk ? '' : tr('Vui lòng nhập họ và tên.');
+    $('#regEmailErr').textContent = emailOk ? '' : tr('Vui lòng nhập email hợp lệ.');
+    $('#regPassErr').textContent = passOk ? '' : tr('Mật khẩu cần ít nhất 6 ký tự.');
+    $('#regPass2Err').textContent = matchOk ? '' : tr('Mật khẩu nhập lại không khớp.');
+    if (!(nameOk && emailOk && passOk && matchOk)) return;
+    const r = Auth.register({ name, email, password: pass });
+    if (!r.ok) { $('#regEmailErr').textContent = tr(r.error); return; }
+    Auth.login(email, pass);
+    regForm.reset();
+    closeModal(regModal);
+    renderAuth();
+    goDashboard();
+  });
+
   /* ---------- Đăng ký bản tin ở chân trang ---------- */
   const nlForm = $('#newsletterForm');
   if (nlForm) {

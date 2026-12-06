@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng điều khiển – Star Paper</title>
+  <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/TrangChu.css">
+  <link rel="stylesheet" href="../CSS/Dashboard.css">
+</head>
+<body>
+<div class="d-shell">
+
+  <aside class="d-side">
+    <a class="d-brand" href="TrangChu.html"><span class="star">★</span> Star Paper</a>
+
+    <div class="d-who">
+      <span class="av" id="sideAv" aria-hidden="true"></span>
+      <div><b id="sideName"></b><small id="sideRole"></small></div>
+    </div>
+
+    <nav class="d-nav" aria-label="Bảng điều khiển">
+      <a href="#tong-quan" data-view="tong-quan">Tổng quan</a>
+      <a href="#ho-so" data-view="ho-so">Hồ sơ</a>
+      <a href="#nguoi-dung" data-view="nguoi-dung" data-admin hidden>Người dùng</a>
+    </nav>
+
+    <div class="d-side-foot">
+      <a href="TrangChu.html">Về trang chủ</a>
+      <button type="button" id="themeBtn">Đổi giao diện sáng/tối</button>
+      <button type="button" id="logout">Đăng xuất</button>
+    </div>
+  </aside>
+
+  <main class="d-main">
+
+    <!-- Tổng quan -->
+    <section class="d-view" data-view="tong-quan">
+      <header class="d-head">
+        <h1 id="hello"></h1>
+        <p id="summary"></p>
+      </header>
+
+      <div class="d-sec">
+        <div class="d-links">
+          <a class="d-link" href="#ho-so"><b>Hồ sơ của bạn</b><span>Xem thông tin và đổi tên hiển thị.</span></a>
+          <a class="d-link" href="#nguoi-dung" data-admin hidden><b>Người dùng</b><span>Tìm, phân quyền và xóa tài khoản.</span></a>
+          <a class="d-link" href="TrangChu.html"><b>Trang chủ</b><span>Quay lại đọc tin.</span></a>
+        </div>
+      </div>
+
+      <div class="d-sec" id="recentBox" hidden>
+        <h2>Tài khoản mới nhất</h2>
+        <ul class="d-recent" id="recentList"></ul>
+      </div>
+    </section>
+
+    <!-- Hồ sơ -->
+    <section class="d-view" data-view="ho-so" hidden>
+      <header class="d-head">
+        <h1>Hồ sơ</h1>
+        <p>Thông tin tài khoản đang đăng nhập.</p>
+      </header>
+
+      <div class="d-profile">
+        <span class="av av-lg" id="profAv" aria-hidden="true"></span>
+        <form id="profileForm" novalidate>
+          <div class="d-field">
+            <label for="pName">Họ và tên</label>
+            <input id="pName" type="text" autocomplete="name">
+            <small class="error" id="pNameErr"></small>
+          </div>
+          <div class="d-field"><label for="pEmail">Email</label><input id="pEmail" type="email" readonly></div>
+          <div class="d-field"><label for="pRole">Vai trò</label><input id="pRole" type="text" readonly></div>
+          <div class="d-field"><label for="pJoined">Ngày tham gia</label><input id="pJoined" type="text" readonly></div>
+          <p class="d-hint" id="lockedNote" hidden>Đây là tài khoản mẫu nằm trong JS/TaiKhoan.js nên không chỉnh sửa được.</p>
+          <button type="submit" class="btn-login" id="saveProfile">Lưu thay đổi</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Người dùng (chỉ quản trị viên) -->
+    <section class="d-view" data-view="nguoi-dung" hidden>
+      <header class="d-head">
+        <h1>Người dùng</h1>
+        <p>Tìm tài khoản, đổi vai trò hoặc xóa tài khoản không còn dùng.</p>
+      </header>
+
+      <div class="d-toolbar">
+        <div class="d-search">
+          <label class="visually-hidden" for="q" style="position:absolute;left:-9999px">Tìm theo tên hoặc email</label>
+          <input type="search" id="q" placeholder="Tìm theo tên hoặc email…">
+        </div>
+        <div class="seg" id="filters" role="group" aria-label="Lọc theo vai trò"></div>
+      </div>
+
+      <div class="d-table-wrap">
+        <table class="d-table">
+          <thead><tr><th scope="col">Tài khoản</th><th scope="col">Vai trò</th><th scope="col" class="col-date">Ngày tạo</th><th scope="col" class="col-act">Thao tác</th></tr></thead>
+          <tbody id="userRows"></tbody>
+        </table>
+        <p class="d-empty" id="empty" hidden></p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form method="dialog">
+    <h2 id="dlgTitle">Xóa tài khoản?</h2>
+    <p id="dlgText"></p>
+    <div class="dlg-act">
+      <button type="submit" value="cancel" class="btn-outline">Giữ lại</button>
+      <button type="submit" value="ok" class="btn-solid">Xóa tài khoản</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../JS/TaiKhoan.js"></script>
+<script src="../JS/Dashboard.js"></script>
+</body>
+</html>
