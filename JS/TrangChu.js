@@ -95,7 +95,8 @@
     ['Email hoặc mật khẩu không đúng.','Incorrect email or password.'],
     ['Email này đã được đăng ký.','This email is already registered.'],
     ['Không thể lưu tài khoản.','Could not save the account.'],
-    ['Thiếu file JS/TaiKhoan.js','Missing JS/TaiKhoan.js']
+    ['Thiếu file JS/TaiKhoan.js','Missing JS/TaiKhoan.js'],
+    ['Bạn đọc đóng góp','Reader contributions']
   ];
   const PHRASES = [
     ['phút đọc','min read'],
@@ -219,9 +220,6 @@
     $('#searchCount').textContent = q ? tr(`${found} kết quả`) : '';
     $('#noResult').hidden = found > 0;
   });
-
-  const q0 = new URLSearchParams(location.search).get('q');
-  if (q0 && !isArticle) { input.value = q0; input.dispatchEvent(new Event('input')); }
 
   /* ---------- Trạng thái đăng nhập (dữ liệu tài khoản nằm ở JS/TaiKhoan.js) ---------- */
   const NO_AUTH = { error: 'Thiếu file JS/TaiKhoan.js' };
@@ -410,4 +408,30 @@
       }
     });
   }
+
+  /* ---------- Bài do bạn đọc đóng góp (đã được admin duyệt) hiện đầu cột chính ---------- */
+  const colMain = $('.col-main');
+  if (colMain && !isArticle && Auth.posts) {
+    const ap = Auth.posts.approved().slice(0, 3);
+    if (ap.length) {
+      const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const wrap = document.createElement('div');
+      wrap.innerHTML = ap.map(p => `
+        <section class="block article" data-cat="doc-gia">
+          <div class="block-text">
+            <h4 class="section-label">${e(p.cat)} · <span>Bạn đọc đóng góp</span></h4>
+            <a href="BaiViet.html?id=${e(p.id)}"><h3>${e(p.title)}</h3></a>
+            ${p.desc ? `<p>${e(p.desc)}</p>` : ''}
+            <span class="meta">${e(p.author)} · ${Math.max(1, Math.round(p.body.split(/\s+/).length / 200))} phút đọc</span>
+          </div>
+          <div class="thumb art-1">${p.image ? `<img src="${e(p.image)}" alt="">` : ''}</div>
+        </section>`).join('');
+      colMain.prepend(...wrap.children);
+      translatePage();
+    }
+  }
+
+  /* Tìm kiếm từ ?q=... (chạy sau cùng để cũng lọc được bài của bạn đọc) */
+  const q0 = new URLSearchParams(location.search).get('q');
+  if (q0 && !isArticle) { input.value = q0; input.dispatchEvent(new Event('input')); }
 })();

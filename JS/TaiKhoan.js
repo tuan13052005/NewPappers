@@ -2,6 +2,7 @@
    Lưu ý: trình duyệt không thể ghi ngược vào file .js, nên:
    - SEED_ACCOUNTS là các tài khoản có sẵn ngay trong file này (chỉ đọc).
    - Tài khoản đăng ký mới được lưu vào localStorage, rồi gộp chung với SEED_ACCOUNTS.
+   - Bài do người dùng đăng cũng lưu trong localStorage (khóa "posts"), chờ admin duyệt.
    Mật khẩu đang lưu dạng chữ thường, chỉ dùng cho demo – không dùng cho hệ thống thật. */
 (function () {
   'use strict';
@@ -90,5 +91,66 @@
     return { ok: true };
   }
 
-  window.Auth = { EMAIL_RE, register, login, logout, current, list, remove, setRole, updateName };
+  /* ---------- Bài đăng của người dùng (lưu localStorage, chờ admin duyệt) ---------- */
+  const K_POST = 'posts';
+  const readPosts = () => read(K_POST, []);
+  const byNewest = (a, b) => new Date(b.created) - new Date(a.created);
+  const CATS = ['Thời sự', 'Thế giới', 'Kinh doanh', 'Văn hóa', 'Đời sống', 'Ý kiến', 'Giải trí', 'Ẩm thực', 'Thể thao', 'Công nghệ', 'Sức khỏe', 'Du lịch', 'Giáo dục'];
+
+  const Posts = {
+    CATS,
+    get: id => readPosts().find(p => p.id === id) || null,
+    approved: () => readPosts().filter(p => p.status === 'approved')
+      .sort((a, b) => new Date(b.reviewed || b.created) - new Date(a.reviewed || a.created)),
+    mine() {
+      const me = current();
+      return me ? readPosts().filter(p => p.authorEmail === me.email).sort(byNewest) : [];
+    },
+    all() { return needAdmin() ? readPosts().sort(byNewest) : []; },
+
+    submit({ title, cat, desc, body, image }) {
+      const me = current();
+      if (!me) return { ok: false, error: 'Bạn cần đăng nhập để đăng bài.' };
+      title = String(title || '').trim();
+      body = String(body || '').trim();
+      if (title.length < 5) return { ok: false, error: 'Tiêu đề cần ít nhất 5 ký tự.' };
+      if (!CATS.includes(cat)) return { ok: false, error: 'Vui lòng chọn chuyên mục.' };
+      if (body.length < 50) return { ok: false, error: 'Nội dung cần ít nhất 50 ký tự.' };
+      const post = {
+        id: 'post-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        title, cat, desc: String(desc || '').trim(), body, image: image || '',
+        author: me.name, authorEmail: me.email,
+        created: new Date().toISOString(),
+        status: me.role === 'admin' ? 'approved' : 'pending',   // admin đăng thì duyệt luôn
+        note: '', reviewed: me.role === 'admin' ? new Date().toISOString() : ''
+      };
+      if (!write(K_POST, readPosts().concat(post)))
+        return { ok: false, error: 'Không thể lưu bài (có thể bộ nhớ trình duyệt đã đầy, hãy dùng ảnh nhỏ hơn).' };
+      return { ok: true, post };
+    },
+
+    review(id, status, note) {
+      if (!needAdmin()) return { ok: false, error: 'Bạn không có quyền thực hiện thao tác này.' };
+      if (!['approved', 'rejected'].includes(status)) return { ok: false, error: 'Trạng thái không hợp lệ.' };
+      const arr = readPosts();
+      const p = arr.find(x => x.id === id);
+      if (!p) return { ok: false, error: 'Không tìm thấy bài viết.' };
+      p.status = status;
+      p.note = status === 'rejected' ? String(note || '').trim() : '';
+      p.reviewed = new Date().toISOString();
+      return write(K_POST, arr) ? { ok: true } : { ok: false, error: 'Không thể lưu thay đổi.' };
+    },
+
+    remove(id) {
+      const me = current();
+      if (!me) return { ok: false, error: 'Bạn chưa đăng nhập.' };
+      const p = Posts.get(id);
+      if (!p) return { ok: false, error: 'Không tìm thấy bài viết.' };
+      if (p.authorEmail !== me.email && me.role !== 'admin') return { ok: false, error: 'Bạn không có quyền xóa bài này.' };
+      write(K_POST, readPosts().filter(x => x.id !== id));
+      return { ok: true };
+    }
+  };
+
+  window.Auth = { EMAIL_RE, register, login, logout, current, list, remove, setRole, updateName, posts: Posts };
 })();

@@ -1,4 +1,4 @@
-/* Dashboard: tổng quan, hồ sơ cá nhân, quản lý người dùng (dữ liệu từ JS/TaiKhoan.js) */
+/* Dashboard: tổng quan, hồ sơ, đăng bài, duyệt bài, quản lý người dùng (dữ liệu từ JS/TaiKhoan.js) */
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -8,15 +8,20 @@
 
   if (!window.Auth || !Auth.current()) { location.replace('TrangChu.html'); return; }
 
-  const VIEWS = ['tong-quan', 'ho-so', 'nguoi-dung'];
-  const TITLES = { 'tong-quan': 'Tổng quan', 'ho-so': 'Hồ sơ', 'nguoi-dung': 'Người dùng' };
+  const VIEWS = ['tong-quan', 'ho-so', 'dang-bai', 'duyet-bai', 'nguoi-dung'];
+  const ADMIN_VIEWS = ['duyet-bai', 'nguoi-dung'];
+  const TITLES = { 'tong-quan': 'Tổng quan', 'ho-so': 'Hồ sơ', 'dang-bai': 'Đăng bài', 'duyet-bai': 'Duyệt bài', 'nguoi-dung': 'Người dùng' };
   const roleName = r => r === 'admin' ? 'Quản trị viên' : 'Người dùng';
   const fmt = iso => { try { return new Date(iso).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric' }); } catch (e) { return ''; } };
   const initial = u => (u.name || u.email || '?').trim().charAt(0).toUpperCase();
   const badge = r => `<span class="d-role ${esc(r)}">${roleName(r)}</span>`;
   const greeting = () => { const h = new Date().getHours(); return h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'; };
 
+  const STATUS = { pending: 'Chờ duyệt', approved: 'Đã đăng', rejected: 'Bị từ chối' };
+  const stBadge = s => `<span class="d-status ${esc(s)}">${STATUS[s] || esc(s)}</span>`;
+
   let filter = 'all', query = '', pending = null, toastTimer;
+  let postImage = '', rFilter = 'pending', rejecting = null;
 
   function toast(t) {
     const el = $('#toast');
@@ -39,9 +44,13 @@
     const users = Auth.list();
     const admins = users.filter(u => u.role === 'admin').length;
     $('#hello').textContent = greeting() + ', ' + (me.name || me.email);
-    $('#summary').textContent = me.role === 'admin'
-      ? `Hệ thống hiện có ${users.length} tài khoản, trong đó ${admins} quản trị viên.`
-      : `Bạn tham gia Star Paper từ ngày ${fmt(me.created)}.`;
+    if (me.role === 'admin') {
+      const waiting = Auth.posts.all().filter(p => p.status === 'pending').length;
+      $('#summary').textContent = `Hệ thống hiện có ${users.length} tài khoản, trong đó ${admins} quản trị viên. ` +
+        (waiting ? `Có ${waiting} bài đang chờ duyệt.` : 'Không có bài nào chờ duyệt.');
+    } else {
+      $('#summary').textContent = `Bạn tham gia Star Paper từ ngày ${fmt(me.created)}.`;
+    }
     const recent = $('#recentBox');
     recent.hidden = me.role !== 'admin';
     if (me.role === 'admin') {
@@ -95,12 +104,95 @@
       : 'Chưa có tài khoản nào trong nhóm này.';
   }
 
+  /* ---------- Đăng bài ---------- */
+  $('#postCat').innerHTML = Auth.posts.CATS.map(c => `<option>${esc(c)}</option>`).join('');
+
+  /* Thu nhỏ ảnh về tối đa 1200px, nén JPEG để vừa localStorage */
+  function readImage(file) {
+    return new Promise((resolve, reject) => {
+      if (!/^image\//.test(file.type)) return reject(new Error('Vui lòng chọn tệp ảnh.'));
+      const fr = new FileReader();
+      fr.onerror = () => reject(new Error('Không đọc được ảnh.'));
+      fr.onload = () => {
+        const im = new Image();
+        im.onerror = () => reject(new Error('Không đọc được ảnh.'));
+        im.onload = () => {
+          const k = Math.min(1, 1200 / im.width);
+          const c = document.createElement('canvas');
+          c.width = Math.round(im.width * k);
+          c.height = Math.round(im.height * k);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.8));
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  function clearImage() {
+    postImage = '';
+    $('#postImage').value = '';
+    $('#postPreviewBox').hidden = true;
+    $('#postPreview').removeAttribute('src');
+  }
+
+  function renderMyPosts() {
+    const posts = Auth.posts.mine();
+    $('#myEmpty').hidden = posts.length > 0;
+    $('#myPosts').innerHTML = posts.map(p => `
+      <li class="d-post">
+        ${p.image ? `<img class="d-post-img" src="${esc(p.image)}" alt="">` : ''}
+        <div class="grow">
+          <b>${esc(p.title)}</b>
+          <small>${esc(p.cat)} · ${fmt(p.created)}</small>
+          ${p.status === 'rejected' && p.note ? `<p class="d-note">Lý do từ chối: ${esc(p.note)}</p>` : ''}
+        </div>
+        ${stBadge(p.status)}
+        <div class="row-act">
+          ${p.status === 'approved' ? `<a class="btn-outline btn-sm" href="BaiViet.html?id=${esc(p.id)}">Xem bài</a>` : ''}
+          <button type="button" class="btn-outline btn-sm d-danger" data-pdel="${esc(p.id)}">Xóa</button>
+        </div>
+      </li>`).join('');
+  }
+
+  /* ---------- Duyệt bài ---------- */
+  function renderReview(me) {
+    if (me.role !== 'admin') return;
+    const all = Auth.posts.all();
+    const cnt = f => f === 'all' ? all.length : all.filter(p => p.status === f).length;
+    $('#pendingCount').textContent = cnt('pending') || '';
+    $('#rFilters').innerHTML = [['pending', 'Chờ duyệt'], ['approved', 'Đã đăng'], ['rejected', 'Từ chối'], ['all', 'Tất cả']].map(([k, l]) =>
+      `<button type="button" data-rf="${k}" class="${rFilter === k ? 'on' : ''}" aria-pressed="${rFilter === k}">${l}<span>${cnt(k)}</span></button>`).join('');
+    const rows = all.filter(p => rFilter === 'all' || p.status === rFilter);
+    $('#reviewEmpty').hidden = rows.length > 0;
+    $('#reviewList').innerHTML = rows.map(p => `
+      <article class="d-review">
+        <header>
+          <div><b>${esc(p.title)}</b>
+            <small>${esc(p.author)} (${esc(p.authorEmail)}) · ${esc(p.cat)} · ${fmt(p.created)}</small></div>
+          ${stBadge(p.status)}
+        </header>
+        ${p.desc ? `<p>${esc(p.desc)}</p>` : ''}
+        <details>
+          <summary>Xem toàn bộ nội dung</summary>
+          ${p.image ? `<img class="d-review-img" src="${esc(p.image)}" alt="">` : ''}
+          <div class="d-body">${p.body.split(/\n+/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')}</div>
+        </details>
+        ${p.status === 'rejected' && p.note ? `<p class="d-note">Lý do từ chối: ${esc(p.note)}</p>` : ''}
+        <div class="row-act">
+          ${p.status !== 'approved' ? `<button type="button" class="btn-login btn-sm" data-ract="approve" data-id="${esc(p.id)}">Duyệt</button>` : `<a class="btn-outline btn-sm" href="BaiViet.html?id=${esc(p.id)}">Xem bài</a>`}
+          ${p.status !== 'rejected' ? `<button type="button" class="btn-outline btn-sm" data-ract="reject" data-id="${esc(p.id)}">Từ chối</button>` : ''}
+          <button type="button" class="btn-outline btn-sm d-danger" data-ract="del" data-id="${esc(p.id)}">Xóa</button>
+        </div>
+      </article>`).join('');
+  }
+
   /* ---------- Điều hướng bằng #hash ---------- */
   function route() {
     const me = Auth.current();
     if (!me) { location.replace('TrangChu.html'); return; }
     let v = location.hash.slice(1);
-    if (!VIEWS.includes(v) || (v === 'nguoi-dung' && me.role !== 'admin')) v = 'tong-quan';
+    if (!VIEWS.includes(v) || (ADMIN_VIEWS.includes(v) && me.role !== 'admin')) v = 'tong-quan';
     $$('.d-view').forEach(el => { el.hidden = el.dataset.view !== v; });
     $$('.d-nav a').forEach(a => {
       const on = a.dataset.view === v;
@@ -113,12 +205,17 @@
   function render() {
     const me = Auth.current();
     if (!me) { location.replace('TrangChu.html'); return; }
-    renderSide(me); renderOverview(me); renderProfile(me); renderUsers(me); route();
+    renderSide(me); renderOverview(me); renderProfile(me); renderUsers(me);
+    renderMyPosts(); renderReview(me); route();
   }
 
   /* ---------- Sự kiện ---------- */
   window.addEventListener('hashchange', route);
-  window.addEventListener('storage', render);
+  window.addEventListener('storage', () => {
+    const a = document.activeElement;
+    if (a && a.closest && a.closest('#postForm')) return;   // đang gõ bài: không vẽ lại
+    render();
+  });
 
   $('#q').addEventListener('input', e => { query = norm(e.target.value.trim()); renderUsers(Auth.current()); });
   $('#filters').addEventListener('click', e => {
@@ -159,6 +256,85 @@
     const r = Auth.updateName($('#pName').value);
     $('#pNameErr').textContent = r.ok ? '' : r.error;
     if (r.ok) { toast('Đã lưu tên mới.'); render(); }
+  });
+
+  /* Đăng bài */
+  $('#postImage').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    $('#postImgErr').textContent = '';
+    if (!f) return clearImage();
+    if (f.size > 10 * 1024 * 1024) { clearImage(); $('#postImgErr').textContent = 'Ảnh quá lớn (tối đa 10 MB).'; return; }
+    try {
+      postImage = await readImage(f);
+      $('#postPreview').src = postImage;
+      $('#postPreviewBox').hidden = false;
+    } catch (err) { clearImage(); $('#postImgErr').textContent = err.message; }
+  });
+  $('#postImgRemove').addEventListener('click', clearImage);
+
+  const body = $('#postBody');
+  body.removeAttribute('maxlength');
+  const grow = () => { body.style.height = 'auto'; body.style.height = Math.max(body.scrollHeight + 4, 200) + 'px'; };
+  body.addEventListener('input', grow);
+
+  $('#postForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const r = Auth.posts.submit({
+      title: $('#postTitle').value, cat: $('#postCat').value,
+      desc: $('#postDesc').value, body: $('#postBody').value, image: postImage
+    });
+    $('#postErr').textContent = r.ok ? '' : r.error;
+    if (!r.ok) return;
+    e.target.reset(); clearImage(); body.style.height = '';
+    toast(r.post.status === 'approved' ? 'Đã đăng bài.' : 'Đã gửi bài, đang chờ quản trị viên duyệt.');
+    render();
+  });
+
+  $('#myPosts').addEventListener('click', e => {
+    const b = e.target.closest('[data-pdel]');
+    if (!b || !confirm('Xóa bài viết này?')) return;
+    const r = Auth.posts.remove(b.dataset.pdel);
+    toast(r.ok ? 'Đã xóa bài viết.' : r.error);
+    render();
+  });
+
+  /* Duyệt bài */
+  $('#rFilters').addEventListener('click', e => {
+    const b = e.target.closest('[data-rf]');
+    if (!b) return;
+    rFilter = b.dataset.rf;
+    renderReview(Auth.current());
+  });
+
+  const rejDlg = $('#rejDlg');
+  $('#reviewList').addEventListener('click', e => {
+    const b = e.target.closest('[data-ract]');
+    if (!b) return;
+    const p = Auth.posts.get(b.dataset.id);
+    if (!p) return;
+    if (b.dataset.ract === 'approve') {
+      const r = Auth.posts.review(p.id, 'approved');
+      toast(r.ok ? 'Đã duyệt, bài viết đã được đăng.' : r.error);
+      render();
+    } else if (b.dataset.ract === 'reject') {
+      rejecting = p;
+      $('#rejText').textContent = `Bài “${p.title}” của ${p.author}.`;
+      $('#rejNote').value = '';
+      rejDlg.returnValue = '';
+      rejDlg.showModal();
+    } else if (confirm('Xóa hẳn bài viết này?')) {
+      const r = Auth.posts.remove(p.id);
+      toast(r.ok ? 'Đã xóa bài viết.' : r.error);
+      render();
+    }
+  });
+  rejDlg.addEventListener('close', () => {
+    if (rejDlg.returnValue === 'ok' && rejecting) {
+      const r = Auth.posts.review(rejecting.id, 'rejected', $('#rejNote').value);
+      toast(r.ok ? 'Đã từ chối bài viết.' : r.error);
+      render();
+    }
+    rejecting = null;
   });
 
   $('#themeBtn').addEventListener('click', () => {

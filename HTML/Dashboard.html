@@ -25,6 +25,8 @@
     <nav class="d-nav" aria-label="Bảng điều khiển">
       <a href="#tong-quan" data-view="tong-quan">Tổng quan</a>
       <a href="#ho-so" data-view="ho-so">Hồ sơ</a>
+      <a href="#dang-bai" data-view="dang-bai">Đăng bài</a>
+      <a href="#duyet-bai" data-view="duyet-bai" data-admin hidden>Duyệt bài <span class="d-count" id="pendingCount"></span></a>
       <a href="#nguoi-dung" data-view="nguoi-dung" data-admin hidden>Người dùng</a>
     </nav>
 
@@ -47,6 +49,8 @@
       <div class="d-sec">
         <div class="d-links">
           <a class="d-link" href="#ho-so"><b>Hồ sơ của bạn</b><span>Xem thông tin và đổi tên hiển thị.</span></a>
+          <a class="d-link" href="#dang-bai"><b>Đăng bài</b><span>Viết bài và gửi cho quản trị viên duyệt.</span></a>
+          <a class="d-link" href="#duyet-bai" data-admin hidden><b>Duyệt bài</b><span>Xem và duyệt bài do người dùng gửi.</span></a>
           <a class="d-link" href="#nguoi-dung" data-admin hidden><b>Người dùng</b><span>Tìm, phân quyền và xóa tài khoản.</span></a>
           <a class="d-link" href="TrangChu.html"><b>Trang chủ</b><span>Quay lại đọc tin.</span></a>
         </div>
@@ -80,6 +84,61 @@
           <button type="submit" class="btn-login" id="saveProfile">Lưu thay đổi</button>
         </form>
       </div>
+    </section>
+
+    <!-- Đăng bài -->
+    <section class="d-view" data-view="dang-bai" hidden>
+      <header class="d-head">
+        <h1>Đăng bài</h1>
+        <p>Bài viết của bạn sẽ được quản trị viên xem xét trước khi hiển thị trên trang.</p>
+      </header>
+
+      <form id="postForm" class="d-postform" novalidate>
+        <div class="d-field">
+          <label for="postTitle">Tiêu đề</label>
+          <input id="postTitle" type="text" autocomplete="off">
+        </div>
+        <div class="d-field">
+          <label for="postCat">Chuyên mục</label>
+          <select id="postCat"></select>
+        </div>
+        <div class="d-field">
+          <label for="postDesc">Mô tả ngắn (không bắt buộc)</label>
+          <input id="postDesc" type="text" autocomplete="off">
+        </div>
+        <div class="d-field">
+          <label for="postBody">Nội dung</label>
+          <textarea id="postBody" rows="10" autocomplete="off" spellcheck="false" placeholder="Mỗi đoạn cách nhau một dòng trống…"></textarea>
+        </div>
+        <div class="d-field">
+          <label for="postImage">Ảnh minh họa (không bắt buộc)</label>
+          <input id="postImage" type="file" accept="image/*">
+          <small class="error" id="postImgErr"></small>
+          <div class="d-preview" id="postPreviewBox" hidden>
+            <img id="postPreview" alt="Ảnh xem trước">
+            <button type="button" class="btn-outline btn-sm" id="postImgRemove">Bỏ ảnh</button>
+          </div>
+        </div>
+        <small class="error" id="postErr"></small>
+        <button type="submit" class="btn-login">Gửi bài</button>
+      </form>
+
+      <div class="d-sec" style="margin-top:2.4rem">
+        <h2>Bài của bạn</h2>
+        <ul class="d-posts" id="myPosts"></ul>
+        <p class="d-empty" id="myEmpty" hidden>Bạn chưa đăng bài nào.</p>
+      </div>
+    </section>
+
+    <!-- Duyệt bài (chỉ quản trị viên) -->
+    <section class="d-view" data-view="duyet-bai" hidden>
+      <header class="d-head">
+        <h1>Duyệt bài</h1>
+        <p>Xem nội dung bài do người dùng gửi, sau đó duyệt hoặc từ chối.</p>
+      </header>
+      <div class="d-toolbar"><div class="seg" id="rFilters" role="group" aria-label="Lọc theo trạng thái"></div></div>
+      <div id="reviewList"></div>
+      <p class="d-empty" id="reviewEmpty" hidden>Không có bài nào trong nhóm này.</p>
     </section>
 
     <!-- Người dùng (chỉ quản trị viên) -->
@@ -116,6 +175,19 @@
     <div class="dlg-act">
       <button type="submit" value="cancel" class="btn-outline">Giữ lại</button>
       <button type="submit" value="ok" class="btn-solid">Xóa tài khoản</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="rejDlg" aria-labelledby="rejTitle">
+  <form method="dialog">
+    <h2 id="rejTitle">Từ chối bài viết?</h2>
+    <p id="rejText"></p>
+    <label for="rejNote" style="font-size:.85rem;font-weight:700">Lý do (người đăng sẽ thấy)</label>
+    <textarea id="rejNote" rows="3" style="width:100%;margin-top:.3rem;padding:.6rem;font:inherit;background:var(--paper-2);color:var(--ink);border:1px solid var(--rule)"></textarea>
+    <div class="dlg-act" style="margin-top:1rem">
+      <button type="submit" value="cancel" class="btn-outline">Hủy</button>
+      <button type="submit" value="ok" class="btn-solid">Từ chối bài</button>
     </div>
   </form>
 </dialog>
