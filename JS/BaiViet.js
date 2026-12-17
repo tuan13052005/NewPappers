@@ -7,6 +7,27 @@
   const idx = list.findIndex(a => a.id === id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+  /* Ảnh bài viết: dùng đúng nguồn ảnh như trang chủ
+     (bài có ảnh Pexels thì dùng Pexels, bài còn lại dùng picsum theo seed) */
+  const PX = 'https://images.pexels.com/photos/';
+  const PHOTOS = {
+    'bai-1': PX + '16928407/pexels-photo-16928407/free-photo-of-people-waiting-on-station-platform.jpeg',
+    'bai-2': PX + '1084542/pexels-photo-1084542.jpeg',
+    'bai-3': PX + '5220022/pexels-photo-5220022.jpeg',
+    'bai-6': PX + '1084543/pexels-photo-1084543.jpeg',
+    'bai-7': PX + '29000197/pexels-photo-29000197/free-photo-of-lush-green-rice-terraces-in-vietnam-landscape.jpeg',
+    'bai-15': PX + '18361691/pexels-photo-18361691.jpeg',
+    'bai-17': PX + '37887598/pexels-photo-37887598/free-photo-of-stunning-rice-terraces-in-vietnam-at-twilight.jpeg',
+    'bai-26': PX + '32737713/pexels-photo-32737713/free-photo-of-aerial-view-of-vietnamese-terraced-rice-fields.jpeg',
+    'bai-40': PX + '3692063/pexels-photo-3692063.jpeg'
+  };
+  const photo = (pid, w, h) => {
+    const src = PHOTOS[pid]
+      ? PHOTOS[pid] + '?auto=compress&cs=tinysrgb&w=' + w
+      : `https://picsum.photos/seed/starpaper-${pid}/${w}/${h}`;
+    return `<img src="${src}" width="${w}" height="${h}" alt="" decoding="async" onerror="this.style.display='none'">`;
+  };
+
   if (idx < 0) {
     root.innerHTML = '<p class="no-result">Không tìm thấy bài viết.</p><p class="no-result"><a class="back" href="TrangChu.html">Quay lại trang chủ</a></p>';
     return;
@@ -39,7 +60,7 @@
         <h1 class="a-title">${esc(a.title)}</h1>
         ${a.desc ? `<p class="standfirst">${esc(a.desc)}</p>` : ''}
         <p class="byline"><span>Bởi</span> <b>${esc(a.author)}</b> · <time id="artDate" data-ts="${ts}"></time> · ${a.mins} phút đọc</p>
-        <div class="hero thumb ${esc(a.art)}"></div>
+        <div class="hero thumb ${esc(a.art)}">${photo(a.id, 1200, 675)}</div>
         <div class="share">
           <button type="button" class="btn-outline" id="copyLink">Sao chép liên kết</button>
           <button type="button" class="btn-outline" id="printBtn">In bài</button>
@@ -50,7 +71,7 @@
           <h4 class="section-label">Tin liên quan</h4>
           <div class="grid-3">${related.map(r => `
             <article class="card">
-              <div class="thumb ${esc(r.art)}"></div>
+              <div class="thumb ${esc(r.art)}">${photo(r.id, 480, 600)}</div>
               <div class="card-text"><h4 class="section-label">${esc(r.cat)}</h4>
               <a href="${link(r)}"><h3>${esc(r.title)}</h3></a>
               <span class="meta">${r.mins} phút đọc</span></div>
