@@ -312,3 +312,6 @@ p{color:var(--ink-2);font-size:.97rem;margin-top:.45rem}
 .modal-switch{font-size:.85rem;margin-top:1rem;text-align:center;color:var(--ink-2)}
 .modal-switch a{font-weight:700;border-bottom:1px solid var(--ink)}
 .modal-box{max-height:92vh;overflow:auto}
+
+/* ===== Trang bài viết: ảnh hiện màu ===== */
+.hero{filter:none}
